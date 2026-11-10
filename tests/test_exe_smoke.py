@@ -25,6 +25,8 @@ pytestmark = pytest.mark.skipif(sys.platform != "win32" or not os.path.isfile(EX
                                 reason="set PHOTO_ORGANIZER_EXE to the built exe to run this")
 DEAD_PROXY = "http://127.0.0.1:9"
 WM_CLOSE = 0x0010
+GWL_STYLE = -16
+WS_CAPTION = 0x00C00000
 
 
 def tree(pid: int) -> set[int]:
@@ -56,8 +58,10 @@ def tree(pid: int) -> set[int]:
 
 
 def tk_windows(pids: set[int]) -> list[tuple[int, str]]:
-    """Visible top-level Tk windows of these processes, by handle."""
+    """Visible top-level Tk windows of these processes, by handle. The splash screen the
+    exe shows while unpacking is a Tk window too, without a title bar: it is left out."""
     user32 = ctypes.windll.user32
+    user32.GetWindowLongW.restype = ctypes.c_long
     found = []
 
     @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
@@ -69,7 +73,8 @@ def tk_windows(pids: set[int]) -> list[tuple[int, str]]:
             user32.GetClassNameW(hwnd, cls, 64)
             title = ctypes.create_unicode_buffer(256)
             user32.GetWindowTextW(hwnd, title, 256)
-            if cls.value == "TkTopLevel":
+            captioned = (user32.GetWindowLongW(hwnd, GWL_STYLE) & WS_CAPTION) == WS_CAPTION
+            if cls.value == "TkTopLevel" and captioned:
                 found.append((hwnd, title.value))
         return True
 

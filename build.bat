@@ -12,6 +12,7 @@ python -m pip install -r requirements.txt
 python -m PyInstaller --noconfirm --clean --onefile --windowed ^
   --name photo-organizer ^
   --icon "assets\icon.ico" ^
+  --splash "assets\splash.png" ^
   --add-data "assets\icon.png;assets" ^
   --add-data "lang;lang" ^
   --collect-data tkinterdnd2 ^

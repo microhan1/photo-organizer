@@ -25,6 +25,7 @@ PRD와 결정 사항: [docs/PRD.md](docs/PRD.md). 실제로 있었던 문제와 
 - 한 줄에 늘어나는 것과 고정 크기 것이 같이 있으면 고정 크기를 먼저 pack. 나중에 보였다 숨겼다 하는 위젯은 `pack(before=...)`. 줄에 위젯을 더하면 그 줄의 pack 순서를 다시 읽는다.
 - 화면 문자열은 전부 `lang/*.json`(4개 언어, 같은 키·같은 치환자). 폴더 이름의 날짜는 언어와 무관하게 ISO.
 - 필드·변수 이름과 같은 이름의 모듈은 별칭으로 가져온다(LESSONS A1).
+- 시작 그림(PyInstaller `--splash assets/splash.png`, 2026-11-10 허브 공통 지시서): `gui.launch()`가 창을 만들고 `root.update()`로 그린 뒤 `finally`에서 `main.close_splash()`를 부른다(창을 못 만들어도 오류 안내가 그림에 가리지 않게). `pyi_splash`는 exe 안에만 있으므로 import 는 try 로. 무거운 모듈(PIL·pillow-heif·piexif)은 함수 안에서 늦게 불러오는 지금 상태를 유지한다 — 모듈 첫머리로 올리지 않는다(`tests/test_startup.py`가 막는다). exe 를 보는 시험·도구는 제목 표시줄(WS_CAPTION) 없는 Tk 창(= 시작 그림)을 프로그램 창으로 집지 않는다.
 - 새 버전 확인(`update_check.py`)은 도구 이름·버전·`win` 외에 아무것도 보내지 않고, `updateAvailable`이 불리언 true일 때만 창 아래 한 줄(모달 금지), url은 `https://chaekgalpi.co.kr/`로 시작할 때만 연다. 릴리스마다 `version.py`의 `APP_VERSION`을 올린다. 시험·캡처에서는 `fetcher=`를 명시해 가짜 응답을 쓴다(기본 인자는 모듈 패치로 안 바뀜, LESSONS D14). 작업 스레드는 Tk 객체를 쥐지 않는다: 결과는 dict에, Tk 쪽이 `after(POLL_MS, poll)`로 가져간다(D17).
 
 ## 검증 순서
@@ -39,7 +40,7 @@ PRD와 결정 사항: [docs/PRD.md](docs/PRD.md). 실제로 있었던 문제와 
 - Python 문자열에는 `C:\...` 경로. Git Bash의 `/c/...`는 조용히 실패한다.
 - 출력에 한·중·일 문자가 있으면 `PYTHONIOENCODING=utf-8`.
 - 백슬래시가 하나라도 든 수정은 heredoc 대신 Edit 도구로(LESSONS D2). Write 도구는 `\uXXXX`를 글자로 바꾼다.
-- 빌드: PowerShell에서 `build.bat`을 절대 경로로. 먼저 `Get-Process photo-organizer`로 사용자가 앱을 켜 뒀는지 확인하고, 켜져 있으면 끄지 말고 다른 `--distpath`로. `dist\settings.json`은 지우지 않는다. 묶인 파일은 `python -m PyInstaller.utils.cliutils.archive_viewer --list dist\photo-organizer.exe`로 확인.
+- 빌드: PowerShell에서 `build.bat`을 절대 경로로. 먼저 `Get-Process photo-organizer`로 사용자가 앱을 켜 뒀는지 확인하고, 켜져 있으면 끄지 말고 다른 `--distpath`로. `dist\settings.json`은 지우지 않는다. 묶인 파일은 `python -m PyInstaller.utils.cliutils.archive_viewer --list dist\photo-organizer.exe`로 확인. 시작 속도는 `python tests/measure_startup.py <스크래치패드의 exe 사본> 3 --no-copy`(죽은 프록시·임시 APPDATA)로 재되, **그 사이에 pytest·빌드를 같이 돌리지 않고**, 1회째(백신의 첫 실행 검사)는 따로 본다(LESSONS D21). 그림을 바꾸면 `python assets/make_splash.py`.
 - 저장소에서 `python main.py`를 돌린 뒤 생긴 `settings.json`은 삭제한다.
 - 테스트에서 Tk는 모듈당 하나만 만든다.
 - 커밋 전에 스테이징된 파일에서 개인 경로(`C:\Users\...`)를 검색한다. 로컬 전용 정보는 `CLAUDE.local.md`(.gitignore).

@@ -24,6 +24,17 @@ from i18n import t
 ARROW = chr(0x2192)
 
 
+def close_splash() -> None:
+    """Close the picture the exe shows while it unpacks (PyInstaller --splash). Run from
+    source there is no pyi_splash module and nothing happens; closing twice is harmless."""
+    try:
+        import pyi_splash
+
+        pyi_splash.close()
+    except Exception:
+        pass
+
+
 def _preselect_lang(argv: list[str]) -> str | None:
     """--lang has to be known before the parser is built, so help is translated."""
     for i, a in enumerate(argv):
@@ -238,6 +249,7 @@ def main(argv: list[str] | None = None) -> int:
 
         gui.launch(args.folder)
         return 0
+    close_splash()  # a console build with a folder on the command line never opens a window
     try:
         return run_cli(args)
     except KeyboardInterrupt:

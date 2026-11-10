@@ -1734,8 +1734,12 @@ def size_window(root: tk.Tk) -> None:
 
 def launch(folder: str | None = None) -> None:
     _enable_dpi_awareness()
-    root = TkinterDnD.Tk() if _HAS_DND else tk.Tk()
-    size_window(root)
-    _icon(root)
-    App(root, folder)
+    try:
+        root = TkinterDnD.Tk() if _HAS_DND else tk.Tk()
+        size_window(root)
+        _icon(root)
+        App(root, folder)
+        root.update()  # the window is drawn before the splash goes, so nothing blank shows in between
+    finally:
+        core.close_splash()  # also when the window could not be made: the error must not hide behind the picture
     root.mainloop()
