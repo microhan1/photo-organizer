@@ -1,7 +1,7 @@
 # photo-organizer 작업 규칙
 
-PRD와 결정 사항: [docs/PRD.md](docs/PRD.md). 실제로 있었던 문제와 원인: [docs/LESSONS.md](docs/LESSONS.md).
-**문제가 생기면 고친 뒤 반드시 docs/LESSONS.md에 증상·원인·해결·재발 방지를 추가한다.** 작업을 시작하기 전에 형제 저장소 `D:\my\music-folder-organizer\docs\LESSONS.md`도 읽는다.
+PRD와 결정 사항: [docs/PRD/PRD.md](docs/PRD/PRD.md). 실제로 있었던 문제와 원인: [docs/개발/LESSONS.md](docs/개발/LESSONS.md).
+**문제가 생기면 고친 뒤 반드시 docs/개발/LESSONS.md에 증상·원인·해결·재발 방지를 추가한다.** 작업을 시작하기 전에 형제 저장소 `D:\my\music-folder-organizer\docs\개발\LESSONS.md`도 읽는다.
 
 ## 사용자 파일 안전
 
