@@ -10,9 +10,9 @@
 
 A Windows program that sorts the photos and videos piled up from phones, cameras and KakaoTalk into date folders (`2024/2024-03-15/`), converts iPhone HEIC to JPG, and sets duplicates aside.
 
-![Folders before and after](docs/before_after.png)
+![Folders before and after](assets/before_after.png)
 
-![The program](docs/screenshot.png)
+![The program](assets/screenshot.png)
 
 ## Download
 
@@ -112,7 +112,7 @@ To see whether a newer version exists, the app sends only the tool name (`photoo
 
 When a newer version exists, a one-line notice appears at the bottom of the window. **Update** opens the tool's page on the Chaekgalpi site; **Later** hides it and that version is not mentioned again (a newer one is). Nothing is downloaded or replaced automatically.
 
-![Update notice](docs/update_notice.png)
+![Update notice](assets/update_notice.png)
 
 *The notice line, shown with a fake server answer (version 0.2.0) for this picture.*
 

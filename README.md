@@ -10,9 +10,9 @@
 
 폰·카메라·카카오톡에서 쏟아진 사진과 동영상을 촬영 날짜별 폴더(`2024/2024-03-15/`)로 정리하고, 아이폰 HEIC를 JPG로 바꾸고, 같은 사진을 걸러내는 Windows 프로그램입니다.
 
-![정리 전과 후의 폴더](docs/before_after.png)
+![정리 전과 후의 폴더](assets/before_after.png)
 
-![프로그램 화면](docs/screenshot.png)
+![프로그램 화면](assets/screenshot.png)
 
 ## 다운로드
 
@@ -112,7 +112,7 @@ python main.py D:\사진 --undo
 
 새 버전이 있으면 창 아래에 한 줄 알림이 나옵니다. **업데이트**를 누르면 책갈피 툴 페이지가 열리고, **다음에**를 누르면 그 버전은 다시 알리지 않습니다(더 새 버전이 나오면 다시 알림). 자동으로 내려받거나 바꾸지 않습니다.
 
-![새 버전 알림 줄](docs/update_notice.png)
+![새 버전 알림 줄](assets/update_notice.png)
 
 *그림: 알림 줄 화면. 서버 응답을 가짜(새 버전 0.2.0)로 넣어 띄운 시험 화면입니다.*
 
@@ -130,7 +130,7 @@ python main.py D:\사진 --undo
 
 안 되는 것·불편한 것·바라는 기능은 프로그램 위쪽의 **의견 보내기**를 누르거나 [책갈피 툴 페이지의 의견 칸](https://chaekgalpi.co.kr/tools/photoorganizer#feedback)에서 로그인 없이 보낼 수 있습니다. **의견 보내기**는 브라우저로 그 페이지를 열기만 하고, 프로그램이 직접 보내는 것은 없습니다. [GitHub Issues](https://github.com/microhan1/photo-organizer/issues)도 그대로 받습니다.
 
-![의견 보내기 버튼](docs/feedback_button.png)
+![의견 보내기 버튼](assets/feedback_button.png)
 
 *그림: 창 오른쪽 위의 **의견 보내기** · 언어 선택 · 설정 ⚙.*
 

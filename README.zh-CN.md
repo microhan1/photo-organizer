@@ -10,9 +10,9 @@
 
 把手机、相机、KakaoTalk 中堆积的照片和视频按拍摄日期整理到文件夹（`2024/2024-03-15/`），把 iPhone 的 HEIC 转为 JPG，并挑出重复照片的 Windows 程序。
 
-![整理前后的文件夹](docs/before_after.png)
+![整理前后的文件夹](assets/before_after.png)
 
-![程序界面](docs/screenshot.png)
+![程序界面](assets/screenshot.png)
 
 ## 下载
 
@@ -112,7 +112,7 @@ python main.py D:\照片 --undo
 
 有新版本时，窗口底部会出现一行提示。按 **更新** 会打开 Chaekgalpi 的工具页面；按 **以后** 会隐藏提示，该版本不再提醒（有更新的版本时会再次提醒）。不会自动下载或替换。
 
-![新版本提示](docs/update_notice.png)
+![新版本提示](assets/update_notice.png)
 
 *提示行画面。为了截图，服务器响应是伪造的（新版本 0.2.0）。*
 
