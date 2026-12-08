@@ -137,4 +137,4 @@ Tell us what's broken, awkward or missing with **Send feedback** at the top of t
 
 ## License
 
-MIT. Libraries: Pillow, pillow-heif (libheif), piexif, sv-ttk, tkinterdnd2.
+The code in this repository is MIT. The released exe also contains libheif and libde265 (LGPL-3.0, inside pi-heif, which reads HEIC) and Pillow, piexif, sv-ttk, tkinterdnd2 and others, each under its own license. HEIC is read only with pi-heif, the read-only build without an encoder, so the GPLv2 x265 is not in the exe. The license of each library and how the exe meets the LGPL are in [THIRD_PARTY_LICENSES.md](https://github.com/microhan1/photo-organizer/blob/main/THIRD_PARTY_LICENSES.md); the full license texts are in the `licenses/` folder (also inside the exe).

@@ -26,6 +26,7 @@ PRD와 결정 사항: [docs/PRD/PRD.md](docs/PRD/PRD.md). 실제로 있었던 �
 - 화면 문자열은 전부 `lang/*.json`(4개 언어, 같은 키·같은 치환자). 폴더 이름의 날짜는 언어와 무관하게 ISO.
 - 필드·변수 이름과 같은 이름의 모듈은 별칭으로 가져온다(LESSONS A1).
 - 시작 그림(PyInstaller `--splash assets/splash.png`, 2026-11-10 허브 공통 지시서): `gui.launch()`가 창을 만들고 `root.update()`로 그린 뒤 `finally`에서 `main.close_splash()`를 부른다(창을 못 만들어도 오류 안내가 그림에 가리지 않게). `pyi_splash`는 exe 안에만 있으므로 import 는 try 로. 무거운 모듈(PIL·pillow-heif·piexif)은 함수 안에서 늦게 불러오는 지금 상태를 유지한다 — 모듈 첫머리로 올리지 않는다(`tests/test_startup.py`가 막는다). exe 를 보는 시험·도구는 제목 표시줄(WS_CAPTION) 없는 Tk 창(= 시작 그림)을 프로그램 창으로 집지 않는다.
+- HEIC 는 읽기 전용 `pi_heif` 로만 읽는다(`pillow_heif` 의 Windows 휠에는 GPLv2 인 x265 가 있다, LESSONS A20). 프로그램 코드에서 `pillow_heif` 를 import 하지 않고, 시험용 HEIC 샘플은 `samples/make_samples.py` 의 `save_heif()` 로만 쓴다(등록하지 않음). 빌드는 `--collect-all pi_heif --exclude-module pillow_heif`, exe 에 `LICENSE`·`THIRD_PARTY_LICENSES.md`·`licenses/` 를 넣고, 묶음 목록에 `x265`·`pillow_heif` 가 없는지 본다. 새 라이브러리를 묶으면 `THIRD_PARTY_LICENSES.md` 에 더한다.
 - 새 버전 확인(`update_check.py`)은 도구 이름·버전·`win` 외에 아무것도 보내지 않고, `updateAvailable`이 불리언 true일 때만 창 아래 한 줄(모달 금지), url은 `https://chaekgalpi.co.kr/`로 시작할 때만 연다. 릴리스마다 `version.py`의 `APP_VERSION`을 올린다. 시험·캡처에서는 `fetcher=`를 명시해 가짜 응답을 쓴다(기본 인자는 모듈 패치로 안 바뀜, LESSONS D14). 작업 스레드는 Tk 객체를 쥐지 않는다: 결과는 dict에, Tk 쪽이 `after(POLL_MS, poll)`로 가져간다(D17).
 
 ## 검증 순서

@@ -182,9 +182,9 @@ def _exif_block(data: bytes | None) -> dict[int, object]:
 
 
 def _heif_meta(path: str, meta: Meta) -> dict[int, object]:
-    import pillow_heif
+    import pi_heif
 
-    heif = pillow_heif.open_heif(fs(path), convert_hdr_to_8bit=True)
+    heif = pi_heif.open_heif(fs(path), convert_hdr_to_8bit=True)
     meta.frames = len(heif)
     return _exif_block(heif.info.get("exif"))
 

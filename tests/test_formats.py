@@ -25,21 +25,49 @@ CONVERT = prefs_mod.Prefs(convert=True)
 
 def heic_with(path, orientation=6, size=(60, 40), icc=None, frames=1, taken="2024:03:15 12:34:56"):
     """A landscape picture whose left half is red and right half blue."""
-    import pillow_heif
-
-    pillow_heif.register_heif_opener()
     im = Image.new("RGB", size, (0, 0, 255))
     im.paste((255, 0, 0), (0, 0, size[0] // 2, size[1]))
     kw = {"exif": ms.exif_bytes(taken, orientation=orientation, make="Apple", model="iPhone 15", gps=True),
           "quality": 95}
     if icc:
         kw["icc_profile"] = icc
-    if frames > 1:
-        kw["save_all"] = True
-        kw["append_images"] = [Image.new("RGB", size, (0, 255, 0)) for _ in range(frames - 1)]
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path, format="HEIF", **kw)
+    # written with pillow-heif's own writer, never registered as a Pillow plugin: the program must read it through pi-heif
+    ms.save_heif(im, path, extra_frames=[Image.new("RGB", size, (0, 255, 0)) for _ in range(frames - 1)], **kw)
     return path
+
+
+# ------------------------------------------------------------------ HEIC parts (LICENSE: no x265 in the exe)
+def test_program_reads_heic_through_pi_heif_only(tmp_path):
+    """convert, dates, dedupe and the thumbnail path import pi_heif and never pillow_heif (its Windows wheel holds
+    x265, GPLv2). The test process itself imports pillow_heif to WRITE samples, so this runs in a fresh process."""
+    import subprocess
+    import sys
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src = heic_with(str(tmp_path / "IMG_0001.HEIC"))
+    code = f"""
+import json, os, sys
+sys.path.insert(0, {root!r})
+import convert, dates, dedupe, scan
+from PIL import Image
+src = {src!r}
+meta = dates.read_meta(src, 'HEIC', os.path.getsize(src))
+out = convert.convert_file(src, {str(tmp_path / 'out.jpg')!r})
+m = scan.Media(path=src, size=os.path.getsize(src), mtime=0.0, kind='heic', fmt='HEIC')
+h = dedupe.phash_file(m)
+with Image.open(src) as im:
+    size = list(im.size)
+print(json.dumps({{'pi': 'pi_heif' in sys.modules, 'pillow': 'pillow_heif' in sys.modules,
+                  'ok': bool(out.ok), 'date': meta.exif_original, 'hashed': h is not None, 'size': size}}))
+"""
+    env = dict(os.environ, PYTHONIOENCODING="utf-8")
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", env=env,
+                       timeout=120, stdin=subprocess.DEVNULL)
+    assert r.returncode == 0, r.stderr
+    got = __import__("json").loads(r.stdout.strip().splitlines()[-1])
+    assert got == {"pi": True, "pillow": False, "ok": True, "date": "2024:03:15 12:34:56", "hashed": True,
+                   "size": [40, 60]}, got
 
 
 # ------------------------------------------------------------------ conversion quality

@@ -140,9 +140,9 @@ def phash_file(m: Media) -> tuple[tuple[int, int, int, int], tuple[int, int]] | 
 
     try:
         if m.is_heif or m.is_avif:
-            import pillow_heif
+            import pi_heif
 
-            pillow_heif.register_heif_opener()
+            pi_heif.register_heif_opener()
         with Image.open(fs(m.path)) as im:
             size = im.size
             im.draft("RGB", (IMG_SIZE * 4, IMG_SIZE * 4))  # JPEG: decode at 1/8 scale, much faster

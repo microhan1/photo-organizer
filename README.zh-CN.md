@@ -137,4 +137,4 @@ python main.py D:\照片 --undo
 
 ## 许可证
 
-MIT。使用的库：Pillow、pillow-heif（libheif）、piexif、sv-ttk、tkinterdnd2。
+本仓库的代码采用 MIT 许可。发布的 exe 中还包含 libheif 和 libde265（LGPL-3.0，包含在读取 HEIC 的 pi-heif 中），以及 Pillow、piexif、sv-ttk、tkinterdnd2 等，各自遵循自己的许可证。HEIC 只用没有编码功能的只读版 pi-heif 读取，exe 中不含 GPLv2 的 x265。各库的许可证以及 exe 如何满足 LGPL，见 [THIRD_PARTY_LICENSES.md](https://github.com/microhan1/photo-organizer/blob/main/THIRD_PARTY_LICENSES.md)；许可证全文在 `licenses/` 文件夹中（exe 内也有）。

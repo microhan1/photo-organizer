@@ -137,4 +137,4 @@ python main.py D:\写真 --undo
 
 ## ライセンス
 
-MIT。使用ライブラリ: Pillow、pillow-heif（libheif）、piexif、sv-ttk、tkinterdnd2。
+このリポジトリのコードは MIT です。配布する exe には、LGPL-3.0 の libheif と libde265（HEIC を読む pi-heif に含まれます）、および Pillow、piexif、sv-ttk、tkinterdnd2 などが入っており、それぞれのライセンスに従います。HEIC は書き込み機能のない読み取り専用版の pi-heif だけで読み、GPLv2 の x265 は exe に入っていません。ライブラリごとのライセンスと LGPL への対応は [THIRD_PARTY_LICENSES.md](https://github.com/microhan1/photo-organizer/blob/main/THIRD_PARTY_LICENSES.md) に、ライセンス全文は `licenses/` フォルダ（exe の中にもあります）にあります。

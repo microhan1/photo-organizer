@@ -302,9 +302,9 @@ class Thumbs:
             pil = None
             try:
                 if os.path.splitext(path)[1].lower() in scan_mod.HEIC_EXTS | scan_mod.AVIF_EXTS:
-                    import pillow_heif
+                    import pi_heif
 
-                    pillow_heif.register_heif_opener()
+                    pi_heif.register_heif_opener()
                 with Image.open(fs(path)) as im:
                     im.draft("RGB", (px(theme.THUMB) * 2, px(theme.THUMB) * 2))
                     im = ImageOps.exif_transpose(im)

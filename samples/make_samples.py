@@ -66,14 +66,24 @@ def photo(path: str, fmt: str = "JPEG", exif: bytes | None = None, size=(320, 24
     if exif:
         kwargs["exif"] = exif
     if fmt == "HEIF":
-        import pillow_heif
-
-        pillow_heif.register_heif_opener()
-        kwargs["quality"] = quality
-    elif fmt == "JPEG":
+        save_heif(im, path, quality=quality, **kwargs)
+        return path
+    if fmt == "JPEG":
         kwargs["quality"] = quality
     im.save(path, format=fmt, **kwargs)
     return path
+
+
+def save_heif(im: Image.Image, path: str, extra_frames=(), **kwargs) -> None:
+    """Write a HEIC test picture with pillow-heif's own writer, WITHOUT registering it as a Pillow plugin.
+    The program reads HEIC with pi-heif only (no x265 in the exe); registering pillow-heif here would put it
+    on the same Pillow plugin name and the tests would stop proving that the program reads through pi-heif."""
+    import pillow_heif
+
+    heif = pillow_heif.from_pillow(im)
+    for more in extra_frames:
+        heif.add_from_pillow(more)
+    heif.save(path, **kwargs)
 
 
 # ------------------------------------------------------------------ video atoms

@@ -31,13 +31,13 @@ class Outcome:
 
 
 def _register() -> None:
-    import pillow_heif
+    import pi_heif  # the read-only build of pillow-heif: no HEVC encoder, so no x265 (GPLv2) in the exe
 
-    pillow_heif.register_heif_opener()
+    pi_heif.register_heif_opener()
 
 
 def _raw_exif(src: str, im) -> bytes:
-    """The file's own EXIF (pillow-heif's copy has Orientation already set to 1; either is fine
+    """The file's own EXIF (pi-heif's copy has Orientation already set to 1; either is fine
     because the pixels come out upright and we write 1 anyway)."""
     data = im.info.get("exif") or b""
     if data.startswith(b"Exif\x00\x00"):

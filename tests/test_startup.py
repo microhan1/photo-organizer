@@ -24,7 +24,7 @@ HEAD = r"""
 import json, os, sys, threading, time, types
 sys.stdout.reconfigure(encoding="utf-8")
 sys.path.insert(0, ROOT)
-HEAVY = ("PIL", "pillow_heif", "sv_ttk", "piexif")
+HEAVY = ("PIL", "pi_heif", "sv_ttk", "piexif")
 def loaded():
     return {m: m in sys.modules for m in HEAVY}
 def fake_splash():
@@ -110,7 +110,7 @@ def test_import_loads_nothing_heavy():
 import main, gui
 out(**loaded())
 ''')
-    assert r == {"PIL": False, "pillow_heif": False, "sv_ttk": False, "piexif": False}
+    assert r == {"PIL": False, "pi_heif": False, "sv_ttk": False, "piexif": False}
 
 
 def test_launch_closes_splash_after_the_window_is_drawn():
@@ -134,8 +134,8 @@ out(**state)
     assert r["calls"] == 1
     assert r["mapped"] is True and r["children"] > 0, r  # the window was up and drawn when the splash went
     assert r["looped_before_close"] is False and r["looped"] is True
-    # pillow-heif and piexif are only ever imported by the scan and conversion; sv_ttk is the theme
-    assert r["main_thread_pillow_heif"] is False and r["main_thread_piexif"] is False
+    # pi-heif and piexif are only ever imported by the scan and conversion; sv_ttk is the theme
+    assert r["main_thread_pi_heif"] is False and r["main_thread_piexif"] is False
 
 
 def test_launch_closes_splash_when_the_window_cannot_be_made():
