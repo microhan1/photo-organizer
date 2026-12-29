@@ -91,7 +91,8 @@ def compiled(user_patterns: tuple[str, ...] = ()) -> Compiled:
     return c
 
 
-def _to_date(m: re.Match, years: tuple[int, int]) -> tuple[datetime.datetime, bool] | None:
+def _to_date(m: re.Match, years: tuple[int, int],
+             latest: datetime.datetime | None = None) -> tuple[datetime.datetime, bool] | None:
     g = m.groupdict()
     try:
         y, mo, d = int(g["y"]), int(g["m"]), int(g["d"])
@@ -102,7 +103,7 @@ def _to_date(m: re.Match, years: tuple[int, int]) -> tuple[datetime.datetime, bo
         when = datetime.datetime(y, mo, d, h, mi, s)
     except (TypeError, ValueError, KeyError):
         return None  # 20241345, 20240231: not a date
-    if not years[0] <= y <= years[1]:
+    if not years[0] <= y <= years[1] or (latest is not None and when > latest):
         return None
     return when, has_time
 
@@ -117,31 +118,33 @@ def strip_renamed(stem: str) -> str:
     return stem[m.end():] if m and _to_date(m, (1, 9999)) else stem
 
 
-def from_name(stem: str, years: tuple[int, int], user_patterns: tuple[str, ...] = ()) -> NameDate | None:
+def from_name(stem: str, years: tuple[int, int], user_patterns: tuple[str, ...] = (),
+              *, latest: datetime.datetime | None = None) -> NameDate | None:
     """The date in a file name (without extension), or None.
 
     A name this program renamed ("2024-03-15_123456_KakaoTalk_...") gives the date it was renamed
     to, and the where-it-came-from of the original name: otherwise a second run would read the
     name differently (the specific patterns are anchored at the start) and move the file again."""
+    # Filter each candidate before choosing the first date and counting distinct
+    # days. A future date must not hide a usable date later in the same name.
     renamed = RENAMED.match(stem)
     if renamed:
-        got = _to_date(renamed, years)
+        got = _to_date(renamed, years, latest)
         if got:
             rest = from_name(stem[renamed.end():], (1, 9999), user_patterns)
             return NameDate(got[0], got[1], rest.source if rest else "")
     c = compiled(user_patterns)
-    general = [d for d in (_to_date(m, years) for m in c.general.finditer(stem)) if d]
+    general = [d for d in (_to_date(m, years, latest) for m in c.general.finditer(stem)) if d]
     multiple = len({d[0].date() for d in general}) > 1
     for _name, source, rx in c.builtin:
         m = rx.search(stem)
         if m:
-            got = _to_date(m, years)
+            got = _to_date(m, years, latest)
             if got:
                 return NameDate(got[0], got[1], source, multiple)
     for rx in c.user:
-        m = rx.search(stem)
-        if m:
-            got = _to_date(m, years)
+        for m in rx.finditer(stem):
+            got = _to_date(m, years, latest)
             if got:
                 return NameDate(got[0], got[1], "", multiple)
     if general:
