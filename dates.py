@@ -97,12 +97,12 @@ def parse_exif_datetime(text: str) -> datetime.datetime | None:
     return None
 
 
-def _in_range(when: datetime.datetime | None, years: tuple[int, int]) -> bool:
+def _in_range(when: datetime.datetime | None, years: tuple[int, int], latest: datetime.datetime) -> bool:
     if when is None:
         return False
     if not years[0] <= when.year <= years[1]:
         return False
-    return when <= datetime.datetime.now() + datetime.timedelta(days=1)  # the future is a wrong clock
+    return when <= latest
 
 
 # ------------------------------------------------------------------ TIFF / EXIF
@@ -404,8 +404,10 @@ def local_from_utc(when: datetime.datetime) -> datetime.datetime:
 def resolve(meta: Meta, stem: str, mtime: float, opts: DateOptions) -> Resolved:
     """Pick the date by the priority table (pairs are handled in plan.py)."""
     years = opts.years()
-    named = patterns.from_name(stem, years, opts.user_patterns)
-    source = named.source if named and named.source else ""
+    latest = datetime.datetime.now() + datetime.timedelta(days=1)  # allow one day of clock skew
+    named = patterns.from_name(stem, years, opts.user_patterns, latest=latest)
+    # A bad device clock does not change which app produced the file.
+    source = named.source if named and named.source else patterns.source_of(stem)
     if not source:
         source = patterns.CAMERA if meta.camera else patterns.OTHER
     name_basis = B_NAME_MULTI if named and named.multiple else B_NAME
@@ -418,21 +420,21 @@ def resolve(meta: Meta, stem: str, mtime: float, opts: DateOptions) -> Resolved:
             # a reset clock: a date in the name is more likely right
             if named:
                 return Resolved(named.when, name_basis, source)
-            if _in_range(when, years):
+            if _in_range(when, years, latest):
                 return Resolved(when, B_EXIF_SUSPECT, source)
             continue
-        if _in_range(when, years):
+        if _in_range(when, years, latest):
             return Resolved(when, B_EXIF, source)
-    if meta.video_local and _in_range(meta.video_local, years):
+    if meta.video_local and _in_range(meta.video_local, years, latest):
         return Resolved(meta.video_local, B_VIDEO, source)
     if meta.video_utc:
         local = local_from_utc(meta.video_utc)
-        if _in_range(local, years):
+        if _in_range(local, years, latest):
             return Resolved(local, B_VIDEO, source)
     if named:
         return Resolved(named.when, name_basis, source)
     if opts.use_mtime and mtime > 0:
         when = datetime.datetime.fromtimestamp(mtime)
-        if _in_range(when, years):
+        if _in_range(when, years, latest):
             return Resolved(when, B_MTIME, source)
     return Resolved(None, "", source)

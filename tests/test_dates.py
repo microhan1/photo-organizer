@@ -145,6 +145,59 @@ def test_two_dates_in_the_name_use_the_first():
     assert (r.when, r.basis) == (D(2024, 3, 15), dates.B_NAME_MULTI)
 
 
+@pytest.fixture
+def june_clock(monkeypatch):
+    class FixedClock(D):
+        @classmethod
+        def now(cls, tz=None):
+            return cls(2024, 6, 1, 12)
+
+    monkeypatch.setattr(datetime, "datetime", FixedClock)
+    return dates.DateOptions(year_max=2024)
+
+
+@pytest.mark.parametrize("stem", [
+    "KakaoTalk_20241231_123456789",
+    "holiday_2024-12-31",
+    "2024-12-31_123456_IMG_0001",
+])
+def test_future_name_in_the_current_year_is_not_a_capture_date(june_clock, stem):
+    assert resolve(stem=stem, opts=june_clock).when is None
+
+
+def test_future_name_does_not_override_a_reset_clock_or_mtime(june_clock):
+    stem = "IMG_20241231_123456"
+    suspect = resolve(dates.Meta(exif_original="2000:01:01 00:00:00"), stem, opts=june_clock)
+    assert suspect.basis == dates.B_EXIF_SUSPECT
+    june_clock.use_mtime = True
+    modified = D(2024, 5, 20, 15)
+    r = resolve(stem=stem, mtime=modified.timestamp(), opts=june_clock)
+    assert (r.when, r.basis) == (modified, dates.B_MTIME)
+
+
+def test_future_name_does_not_hide_a_later_valid_date(june_clock):
+    r = resolve(stem="IMG_20241231_123456_copy_20240315", opts=june_clock)
+    assert (r.when, r.basis) == (D(2024, 3, 15), dates.B_NAME)
+
+
+def test_custom_pattern_respects_the_same_cutoff(june_clock):
+    june_clock.user_patterns = (r"(?P<d>\d{2})_(?P<m>\d{2})_(?P<y>\d{4})",)
+    assert resolve(stem="31_12_2024", opts=june_clock).when is None
+    assert resolve(stem="15_03_2024", opts=june_clock).when == D(2024, 3, 15)
+    assert resolve(stem="31_12_2024_copy_15_03_2024", opts=june_clock).when == D(2024, 3, 15)
+
+
+def test_future_name_keeps_source_when_using_exif(june_clock):
+    r = resolve(dates.Meta(exif_original="2024:03:15 12:34:56"),
+                stem="KakaoTalk_20241231_123456789", opts=june_clock)
+    assert (r.when, r.basis, r.source) == (D(2024, 3, 15, 12, 34, 56), dates.B_EXIF, patterns.KAKAO)
+
+
+def test_filename_has_the_same_one_day_tolerance_as_exif(june_clock):
+    assert resolve(stem="20240602_120000", opts=june_clock).when == D(2024, 6, 2, 12)
+    assert resolve(stem="20240602_120001", opts=june_clock).when is None
+
+
 def test_invalid_name_date_is_no_match():
     assert resolve(stem="IMG_20241345").when is None
 
